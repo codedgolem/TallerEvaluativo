@@ -4,13 +4,13 @@ using UnityEngine;
 public class Mision 
 {
     public int id;
-    public string nombre;
+    public string titulo;
     public string descripcion;
 
-    public Mision(int id, string nombre, string descripcion)
+    public Mision(int id, string titulo, string descripcion)
     {
         this.id = id;
-        this.nombre = nombre;
+        this.titulo = titulo;
         this.descripcion = descripcion;
     }
 }
