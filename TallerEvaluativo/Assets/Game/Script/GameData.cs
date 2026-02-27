@@ -4,5 +4,5 @@ using UnityEngine;
 public class GameData
 {
     public Mision[] misiones;
-    public Coleccionables[] coleccionables;
+    public Coleccionable[] coleccionables;
 }

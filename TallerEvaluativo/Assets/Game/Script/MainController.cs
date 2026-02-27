@@ -1,173 +1,60 @@
 using UnityEngine;
-using System.IO;
 using System.Collections.Generic;
-using TMPro;
+
 
 public class MainController : MonoBehaviour
 {
-    public TextMeshProUGUI itemTextList;
+    public InventarioUI inventarioUI;
 
-    List<Coleccionables> coleccionablesList = new List<Coleccionables>();
-    string textLine;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    private List<Coleccionable> coleccionablesList = new List<Coleccionable>();
+
+
     void Start()
     {
-        cargarDatos();
+        GameData data = GameDataLoader.CargarDatos();
+
+        if (data == null || data.coleccionables == null)
+            return;
+        coleccionablesList.AddRange(data.coleccionables);
+        OrdenarPorNombre();
     }
 
-    // Update is called once per frame
-    void Update()
+    // PARA BUSQUEDA POR NOMBRE 
+
+    public Coleccionable BuscarColeccionablePorNombre(string nombreBusqueda)
     {
-        
+        return coleccionablesList.Find(x =>
+           x.nombre.Equals(nombreBusqueda, System.StringComparison.OrdinalIgnoreCase));
     }
 
-    public void cargarDatos()
+    //PARA ORDENAR POR VALOR Y RAREZA
+
+    public void OrdenarPorNombre()
     {
+        coleccionablesList.Sort((a, b) => a.nombre.CompareTo(b.nombre));
+        ActualizarUI();
 
-        string path = Application.streamingAssetsPath + "/GameData.json";
-
-        if (File.Exists(path))
-        {
-            string jsonData = File.ReadAllText(path);
-            GameData dataGame = JsonUtility.FromJson<GameData>(jsonData);
-
-            Debug.Log(dataGame.misiones.Length);
-            Debug.Log(dataGame.coleccionables.Length);
-
-            if (dataGame.misiones.Length > 0)
-            {
-                foreach (Coleccionables item in dataGame.coleccionables)
-                {
-                    coleccionablesList.Add(item);
-                }
-                organizarLista(0);
-
-            }
-            else
-            {
-                Debug.Log("No se encontraron misiones en el archivo JSON.");
-            }
-        }
     }
 
-    public Coleccionables GetColeccionables(string nombreBusqueda)
+    public void OrdenarPorValor()
     {
-
-        if (coleccionablesList.Count > 0)
-        {
-           Coleccionables dato = coleccionablesList.Find(x => x.nombre.Equals(nombreBusqueda));
-
-            return dato;
-        }
-        else
-        {
-            return null;
-        }
+        coleccionablesList.Sort((a, b) => a.valor.CompareTo(b.valor));
+        ActualizarUI();
 
     }
 
-    public void organizarLista (int razon)
+    public void OrdenarPorRareza()
     {
-        string rareza;
-        textLine = "";
-        if (razon == 0)
-        {
-            coleccionablesList.Sort((a, b) => a.nombre.CompareTo(b.nombre));
-            foreach (var col in coleccionablesList)
-            {
-                if (col.rareza == 0)
-                {
-                    rareza = "Comun";
-                }
-                else if (col.rareza == 1)
-                {
-                    rareza = "Poco comun";
-                }
-                else if (col.rareza == 2)
-                {
-                    rareza = "raro";
-                }
-                else if (col.rareza == 3)
-                {
-                    rareza = "Epico";
-                }
-                else if (col.rareza == 4)
-                {
-                    rareza = "Legendario";
-                }
-                else
-                {
-                    rareza = "Indefinido";
-                }
-                textLine += $" - Nombre: {col.nombre} \n Rareza: {rareza} \n Valor: {col.valor} \n Tipo: {col.tipo} \n";
-            }
-            itemTextList.text = textLine;
-        }
-        else if (razon == 1)
-        {
-            coleccionablesList.Sort((a, b) => b.valor.CompareTo(a.valor));
-            foreach (var col in coleccionablesList)
-            {
-                if (col.rareza == 0)
-                {
-                    rareza = "Comun";
-                }
-                else if (col.rareza == 1)
-                {
-                    rareza = "Poco comun";
-                }
-                else if (col.rareza == 2)
-                {
-                    rareza = "raro";
-                }
-                else if (col.rareza == 3)
-                {
-                    rareza = "Epico";
-                }
-                else if (col.rareza == 4)
-                {
-                    rareza = "Legendario";
-                }
-                else
-                {
-                    rareza = "Indefinido";
-                }
-                textLine += $" - Nombre: {col.nombre} \n Rareza: {rareza} \n Valor: {col.valor} \n Tipo: {col.tipo} \n";
-            }
-            itemTextList.text = textLine;
-        }
-        else
-        {
-            coleccionablesList.Sort((a, b) => b.rareza.CompareTo(a.rareza));
-            foreach (var col in coleccionablesList)
-            {
-                if (col.rareza == 0)
-                {
-                    rareza = "Comun";
-                }
-                else if (col.rareza == 1)
-                {
-                    rareza = "Poco comun";
-                }
-                else if (col.rareza == 2)
-                {
-                    rareza = "raro";
-                }
-                else if (col.rareza == 3)
-                {
-                    rareza = "Epico";
-                }
-                else if (col.rareza == 4)
-                {
-                    rareza = "Legendario";
-                }
-                else
-                {
-                    rareza = "Indefinido";
-                }
-                textLine += $" - Nombre: {col.nombre} \n Rareza: {rareza} \n Valor: {col.valor} \n Tipo: {col.tipo} \n";
-            }
-            itemTextList.text = textLine;
-        }
+        coleccionablesList.Sort((a, b) => a.rareza.CompareTo(b.rareza));
+        ActualizarUI();
+
     }
+
+    void ActualizarUI()
+    {
+        inventarioUI.CargarInventario(coleccionablesList);
+
+    }
+
 }
+

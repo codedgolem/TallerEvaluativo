@@ -6,6 +6,7 @@ public class Mision
     public int id;
     public string nombre;
     public string descripcion;
+<<<<<<< Updated upstream
 
     public Mision(int id, string nombre, string descripcion)
     {
@@ -13,4 +14,6 @@ public class Mision
         this.nombre = nombre;
         this.descripcion = descripcion;
     }
+=======
+>>>>>>> Stashed changes
 }
